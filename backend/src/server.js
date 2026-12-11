@@ -20,11 +20,15 @@ const app=express();
 const server = http.createServer(app)
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || "0.0.0.0";
-const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
+const corsOrigin = process.env.CORS_ORIGIN || "https://internship-sepia-seven.vercel.app";
 
 const io = new Server(server, {
-    cors: { origin: corsOrigin }
-})
+    cors: {
+        origin: corsOrigin,
+        credentials: true,
+        methods: ["GET", "POST"]
+    }
+});
 const workspaceHandler = createWorkspaceHandler(io)
 app.set("io", io)
 app.set("workspaceHandler", workspaceHandler)
@@ -41,8 +45,14 @@ app.use(
     })
 )
 //Middleware
-app.use(cors())
-app.use(express.json())
+app.use(cors({
+    origin: corsOrigin,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use(express.json());
 
 app.use((req,res,next)=>{
     logger.info("Recieved Request", { method: req.method, path: req.path });
